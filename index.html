@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Accounts">
+<meta name="theme-color" content="#0f1226">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Accounts</title>
+<style>
+:root{
+  --bg:#0f1226; --card:#1a1d38; --blue:#1a3f8a; --line:#2c3052; --accent:#5aa9ff;
+  --text:#f2f3f8; --muted:#aeb2c8; --chip:#1a1f3d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body{min-height:100vh}
+#app{padding-top:env(safe-area-inset-top);padding-bottom:calc(120px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+svg{display:block}
+
+/* header */
+.top{display:flex;align-items:center;gap:14px;padding:10px 18px 14px;border-bottom:1px solid #191c36}
+.top .ic{width:28px;height:28px;color:#b7bcd6;flex:none}
+.search{flex:1;height:34px;border:1.5px solid #3d4373;border-radius:20px;background:var(--bg);
+  display:flex;align-items:center;padding:0 16px;color:#a7abc4;font-size:14.5px;white-space:nowrap;overflow:hidden}
+
+/* chips */
+.chips{display:flex;gap:9px;overflow-x:auto;padding:18px 18px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 17px;border-radius:19px;background:var(--chip);color:#6db3ff;
+  font-size:13px;display:flex;align-items:center;justify-content:center;border:0;font-family:inherit}
+.chip.plus{width:64px;padding:0}
+.chip:active{opacity:.7}
+
+/* section */
+.sec{display:flex;align-items:center;justify-content:space-between;padding:32px 18px 14px}
+.sec h2{margin:0;font-size:19px;font-weight:500;letter-spacing:.2px}
+.more{width:21px;height:21px;border:1.5px solid #b7bcd6;border-radius:50%;background:none;color:#b7bcd6;
+  display:flex;align-items:center;justify-content:center;padding:0}
+
+.card{margin:0 18px;border:1px solid #262a4c;border-radius:14px;overflow:hidden;background:var(--card)}
+.card .hd{background:var(--blue);padding:0 17px;height:55px;display:flex;align-items:center;font-size:15px;font-weight:500}
+.acct{padding:21px 17px 25px;position:relative;cursor:pointer}
+.acct+.acct{border-top:0}
+.acct .nm{font-size:14.5px;line-height:18px;display:flex;align-items:center;gap:5px;text-transform:uppercase}
+.acct .nm svg{width:8px;height:8px;color:#8e93b0}
+.acct .amt{text-align:right;font-size:34px;line-height:40px;font-weight:300;margin-top:6px;padding-right:23px;letter-spacing:.2px}
+.acct .lbl{text-align:right;font-size:12.5px;line-height:16px;color:var(--muted);padding-right:23px}
+.acct .grip{position:absolute;right:14px;top:56px;width:4px;height:26px;border-left:1.5px solid #8e93b0;border-right:1.5px solid #8e93b0;opacity:.8}
+.sep{height:1px;background:var(--line);margin:0 0 0 18px}
+.link{display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 17px;height:55px;font-size:15.5px;
+  border:1px solid #262a4c;border-radius:14px;margin:-1px;background:var(--card)}
+.link svg{width:9px;height:9px;color:#b7bcd6}
+
+/* products */
+.prod-h{padding:34px 18px 14px;font-size:18px;font-weight:500;margin:0}
+.prods{display:flex;gap:10px;overflow-x:auto;padding:0 18px;scrollbar-width:none}
+.prods::-webkit-scrollbar{display:none}
+.prod{flex:none;width:77px;height:122px;border:1px solid #2c3052;border-radius:14px;background:var(--card);
+  display:flex;flex-direction:column;align-items:center;padding-top:14px;color:#6db3ff;font-size:13px;text-align:center;line-height:1.3}
+.prod .art{height:48px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}.prod .art svg{transform:scale(.5);transform-origin:center;flex:none}
+.prod span{padding:0 2px}
+
+/* tab bar */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
+  width:min(calc(100% - 36px),484px);height:66px;border-radius:40px;background:#161a35;border:1px solid #30345a;
+  display:flex;align-items:center;padding:0 8px;gap:0;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+.tab{flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:11.5px;color:#f2f3f8;border-radius:30px;background:none;border:0;font-family:inherit;cursor:pointer;padding:0}
+.tab svg{width:30px;height:30px}
+.tab.on{background:#383a4c;color:#5aa9ff;flex:1.35}
+.tabs:before{content:"";position:absolute;left:18px;right:18px;top:-14px;height:8px;border-radius:8px 8px 0 0;border-top:1px solid #20244a}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:10}
+.scrim.show{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#171a35;border-radius:20px 20px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));
+  transform:translateY(100%);transition:transform .25s;z-index:11;max-width:520px;margin:0 auto}
+.sheet.show{transform:none}
+.sheet h3{margin:0 0 14px;font-size:21px;font-weight:500}
+.sheet label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.6px}
+.sheet input{width:100%;height:44px;border-radius:10px;border:1px solid #3d4373;background:var(--bg);color:#fff;padding:0 12px;font-size:17px;font-family:inherit}
+.row2{display:flex;gap:10px}
+.btns{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;height:46px;border-radius:23px;border:0;font-size:17px;font-family:inherit;background:var(--chip);color:#6db3ff}
+.btn.pri{background:#2f6fe0;color:#fff}
+.page{display:none}.page.on{display:block}
+.empty{padding:90px 30px;text-align:center;color:var(--muted);font-size:18px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="top">
+    <svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 27H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4l2 3h10a2 2 0 0 1 2 2v5"/><path d="M5 11h10"/><circle cx="23.5" cy="23.5" r="5"/><path d="M23.5 21v5M21 23.5h5"/></svg>
+    <div class="search">What are you looking for?</div>
+    <svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6h6a6 6 0 0 1 0 12h-1l-4 4v-4a6 6 0 0 1-1-12z" transform="translate(-4 0)"/><path d="M12 11h7M12 14h5" transform="translate(-4 0)"/><path d="M20 12a5 5 0 0 1 0 9l-3 3v-3" fill="currentColor" stroke="none" transform="translate(4 -1)"/></svg>
+    <svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="13" r="4.5"/><path d="M7 25c2-4 5-5.5 9-5.5s7 1.500 9 5.500"/></svg>
+  </div>
+
+  <div class="chips">
+    <button class="chip plus"><svg width="30" height="30" viewBox="0 0 30 30" stroke="#6db3ff" stroke-width="3.2" stroke-linecap="round"><path d="M15 3v24M3 15h24"/></svg></button>
+    <button class="chip">Send | Zelle®</button>
+    <button class="chip">Deposit checks</button>
+    <button class="chip">Pay bills</button>
+  </div>
+
+  <!-- ACCOUNTS PAGE -->
+  <div class="page on" id="p-accounts">
+    <div class="sec"><h2>Accounts</h2>
+      <button class="more" id="editBtn" aria-label="Edit accounts"><svg width="14" height="4" viewBox="0 0 14 4" fill="currentColor"><circle cx="2" cy="2" r="1.3"/><circle cx="7" cy="2" r="1.3"/><circle cx="12" cy="2" r="1.3"/></svg></button>
+    </div>
+    <div class="card">
+      <div class="hd" id="hd">Bank accounts (2)</div>
+      <div id="list"></div>
+      <div class="link">Link external accounts
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1l6 6-6 6"/></svg></div>
+    </div>
+
+    <h2 class="prod-h">Explore more products</h2>
+    <div class="prods">
+      <div class="prod"><div class="art"><svg width="84" height="60" viewBox="0 0 84 60"><rect x="2" y="2" width="80" height="54" rx="3" fill="#2f6fe0"/><path d="M82 2v54H2z" fill="#2457c4" opacity=".0"/><path d="M82 2 30 56H82z" fill="#1f4fb5"/><rect x="10" y="10" width="10" height="10" rx="5" fill="#fff" opacity=".9"/><rect x="10" y="22" width="9" height="7" rx="1" fill="#f6b73c"/><rect x="10" y="46" width="30" height="3" fill="#143a8c"/></svg></div><span>Credit<br>cards</span></div>
+      <div class="prod"><div class="art"><svg width="94" height="50" viewBox="0 0 94 50"><rect x="0" y="0" width="94" height="46" fill="#2f6fe0"/><path d="M94 0 40 46H94z" fill="#1f4fb5"/><rect x="8" y="14" width="44" height="3" fill="#fff"/><rect x="8" y="25" width="22" height="3" fill="#fff"/></svg></div><span>Checking</span></div>
+      <div class="prod"><div class="art"><svg width="100" height="92" viewBox="0 0 100 92"><circle cx="46" cy="14" r="11" fill="#f6b73c"/><path d="M14 52c0-18 14-28 34-28s34 8 38 20l8 2v18l-8 2c-3 6-8 10-14 13v10H58v-6H40v6H28V82C18 76 14 66 14 52z" fill="#2f6fe0"/><path d="M30 80c8 8 30 8 42-2 4-3 7-8 8-13-14 16-40 18-50 15z" fill="#1f4fb5"/><circle cx="70" cy="46" r="3" fill="#0f1226"/><path d="M38 24c6-3 16-3 22 0" stroke="#0f1226" stroke-width="3" fill="none"/></svg></div><span>Savings<br>&amp; CDs</span></div>
+      <div class="prod"><div class="art"><svg width="84" height="62" viewBox="0 0 84 62"><rect width="84" height="62" fill="#2f6fe0"/><rect y="4" width="84" height="3" fill="#1f4fb5"/><rect y="14" width="84" height="3" fill="#1f4fb5"/><rect y="24" width="84" height="3" fill="#1f4fb5"/><path d="M0 46h84v16H0z" fill="#1f4fb5" opacity=".6"/><path d="M6 48l14-10 10 8 18-24 14 14 10-10" fill="none" stroke="#fff" stroke-width="3"/><path d="M52 22l14 14 12-12" fill="none" stroke="#f6b73c" stroke-width="3"/></svg></div><span>Invest on<br>your own</span></div>
+      <div class="prod"><div class="art"><svg width="90" height="50" viewBox="0 0 90 50"><path d="M12 22 24 6h42l12 16c6 1 10 5 10 11v8H2v-8c0-6 4-10 10-11z" fill="#2f6fe0"/><path d="M28 9h34l8 13H20z" fill="#bcd8ff"/><rect x="2" y="30" width="86" height="6" fill="#1f4fb5"/><circle cx="20" cy="44" r="5" fill="#0f1226"/><circle cx="70" cy="44" r="5" fill="#0f1226"/><rect x="8" y="26" width="12" height="4" fill="#f6b73c"/><rect x="70" y="26" width="12" height="4" fill="#f6b73c"/></svg></div><span>Auto</span></div>
+    </div>
+  </div>
+
+  <div class="page" id="p-pay"><div class="empty">Pay &amp; transfer</div></div>
+  <div class="page" id="p-plan"><div class="empty">Plan</div></div>
+  <div class="page" id="p-benefits"><div class="empty">Benefits</div></div>
+  <div class="page" id="p-more"><div class="empty">More</div></div>
+</div>
+
+<nav class="tabs">
+  <button class="tab on" data-p="accounts"><svg viewBox="0 0 34 34"><path d="M5 11a3 3 0 0 1 3-3h14l-1 3H5z" fill="#3b8cff"/><rect x="3" y="10" width="28" height="20" rx="3" fill="#3b8cff"/><path d="M3 15h28" stroke="#2f6fe0" stroke-width="0"/><rect x="21" y="16" width="10" height="9" rx="2" fill="#2a63d0"/><circle cx="25" cy="20.500" r="1.700" fill="#bcd8ff"/></svg>Accounts</button>
+  <button class="tab" data-p="pay"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17a12 12 0 0 1 20-8.500l3 3"/><path d="M28 5v6.500h-6.500"/><path d="M29 17a12 12 0 0 1-20 8.500l-3-3"/><path d="M6 29v-6.500h6.500"/><path d="M20.500 12.500c-.8-1-2-1.500-3.500-1.500-2 0-3.500 1-3.500 2.700 0 4 7.200 1.800 7.200 5.600 0 1.700-1.600 2.700-3.700 2.700-1.600 0-3-.6-3.800-1.700M17 9v2M17 22v2"/></svg>Pay</button>
+  <button class="tab" data-p="plan"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 29H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M11 12h8M11 17h5M11 22h3"/><path d="M27.500 17.500l3 3L22 29l-4 1 1-4z"/></svg>Plan</button>
+  <button class="tab" data-p="benefits"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M17 3.500l4.200 8.500 9.300 1.300-6.800 6.600 1.700 9.300L17 24.700 8.600 29.200l1.700-9.300L3.500 13.300 12.800 12z"/></svg>Benefits</button>
+  <button class="tab" data-p="more"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M4 9h26M4 17h26M4 25h26"/></svg>More</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <h3>Edit accounts</h3>
+  <div id="fields"></div>
+  <div class="btns"><button class="btn" id="cancel">Cancel</button><button class="btn pri" id="save">Save</button></div>
+</div>
+
+<script>
+const KEY='accounts-data-v2';
+const DEFAULT=[
+  {name:'Total Checking',last4:'6772',bal:2147.42},
+  {name:'Savings',last4:'9577',bal:4250.85}
+];
+let data; try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(data)||!data.length) data=DEFAULT.map(x=>({...x}));
+const fmt=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const chev='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.500l4.500 4.500L4 10.500"/></svg>';
+function render(){
+  document.getElementById('hd').textContent=`Bank accounts (${data.length})`;
+  document.getElementById('list').innerHTML=data.map((a,i)=>`
+    ${i?'<div class="sep"></div>':''}
+    <div class="acct" data-i="${i}">
+      <div class="nm">${esc(a.name)} (...${esc(a.last4)}) ${chev}</div>
+      <div class="grip"></div>
+      <div class="amt">${fmt(a.bal)}</div>
+      <div class="lbl">Available balance</div>
+    </div>`).join('');
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+render();
+
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim'),fields=document.getElementById('fields');
+function openSheet(){
+  fields.innerHTML=data.map((a,i)=>`
+    <label>Account ${i+1} name</label><input data-k="name" data-i="${i}" value="${esc(a.name)}">
+    <div class="row2"><div style="flex:1"><label>Last 4</label><input data-k="last4" data-i="${i}" value="${esc(a.last4)}" maxlength="4" inputmode="numeric"></div>
+    <div style="flex:1.4"><label>Balance</label><input data-k="bal" data-i="${i}" value="${a.bal}" inputmode="decimal"></div></div>`).join('');
+  sheet.classList.add('show');scrim.classList.add('show');
+}
+function closeSheet(){sheet.classList.remove('show');scrim.classList.remove('show')}
+document.getElementById('editBtn').onclick=openSheet;
+document.getElementById('list').onclick=openSheet;
+scrim.onclick=closeSheet;document.getElementById('cancel').onclick=closeSheet;
+document.getElementById('save').onclick=()=>{
+  fields.querySelectorAll('input').forEach(inp=>{
+    const a=data[inp.dataset.i],k=inp.dataset.k;
+    if(k==='bal'){const v=parseFloat(String(inp.value).replace(/[$,]/g,''));a.bal=isNaN(v)?a.bal:v}
+    else a[k]=inp.value.trim()||a[k];
+  });
+  localStorage.setItem(KEY,JSON.stringify(data));render();closeSheet();
+};
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));
+  scrollTo(0,0);
+});
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
